@@ -28,6 +28,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --experimental-test-module-mocks --test test/*.test.mjs",
     "prepublishOnly": "npm run typecheck && npm run build"
   },
   "keywords": [

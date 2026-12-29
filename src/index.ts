@@ -150,19 +150,25 @@ function attachTokenUsage(
     totalTokens: number;
   },
 ): void {
-  if (typeof usage.input === "number") {
-    span.setAttribute("gen_ai.usage.input_tokens", usage.input);
+  // Pi excludes cache reads and writes from input. Sentry counts them as part of input.
+  const cacheRead = typeof usage.cacheRead === "number" ? usage.cacheRead : 0;
+  const cacheWrite = typeof usage.cacheWrite === "number" ? usage.cacheWrite : 0;
+  const input = typeof usage.input === "number" ? usage.input + cacheRead + cacheWrite : undefined;
+  if (input !== undefined) {
+    span.setAttribute("gen_ai.usage.input_tokens", input);
   }
   if (typeof usage.output === "number") {
     span.setAttribute("gen_ai.usage.output_tokens", usage.output);
   }
   if (typeof usage.cacheRead === "number") {
-    span.setAttribute("gen_ai.usage.input_tokens.cached", usage.cacheRead);
+    span.setAttribute("gen_ai.usage.cache_read.input_tokens", usage.cacheRead);
   }
   if (typeof usage.cacheWrite === "number") {
-    span.setAttribute("gen_ai.usage.input_tokens.cache_write", usage.cacheWrite);
+    span.setAttribute("gen_ai.usage.cache_creation.input_tokens", usage.cacheWrite);
   }
-  if (typeof usage.totalTokens === "number") {
+  if (input !== undefined && typeof usage.output === "number") {
+    span.setAttribute("gen_ai.usage.total_tokens", input + usage.output);
+  } else if (typeof usage.totalTokens === "number") {
     span.setAttribute("gen_ai.usage.total_tokens", usage.totalTokens);
   }
 }
